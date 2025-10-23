@@ -1,126 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stopwatch</title>
-    <style>
-      body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
-        background-color: #204080;
-        font-family: "Poppins", sans-serif;
-      }
+import React, { useState, useEffect } from "react";
+import "./App.css";
 
-      .stopwatch-container {
-        text-align: center;
-        background: white;
-        padding: 40px 60px;
-        border-radius: 16px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      }
+function App() {
+  const [seconds, setSeconds] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
 
-      h1 {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5em;
-        margin-bottom: 20px;
-        color: #333;
-      }
+  useEffect(() => {
+    let timer;
+    if (isRunning) {
+      timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    }
+    return () => clearInterval(timer);
+  }, [isRunning]);
 
-      h1::before {
-        content: "⏱";
-        margin-right: 10px;
-      }
+  const handleStartStop = () => setIsRunning((r) => !r);
+  const handleReset = () => {
+    setIsRunning(false);
+    setSeconds(0);
+  };
 
-      #time {
-        font-size: 3em;
-        margin-bottom: 25px;
-        font-weight: bold;
-        color: #111;
-        letter-spacing: 2px;
-        font-family: "Digital-7 Mono", monospace;
-      }
+  const formatTime = (sec) => {
+    const hrs = String(Math.floor(sec / 3600)).padStart(2, "0");
+    const mins = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    const secs = String(sec % 60).padStart(2, "0");
+    return `${hrs}:${mins}:${secs}`;
+  };
 
-      button {
-        font-size: 1em;
-        padding: 10px 28px;
-        margin: 8px;
-        border-radius: 8px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.25s ease;
-        color: white;
-      }
-
-      #startStop {
-        background: #28a745;
-      }
-
-      #startStop:hover {
-        background: #1f7e34;
-      }
-
-      #reset {
-        background: #dc3545;
-      }
-
-      #reset:hover {
-        background: #b52a38;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="stopwatch-container">
-      <h1>Stopwatch</h1>
-      <div id="time">00:00:00</div>
-      <button id="startStop">Start</button>
-      <button id="reset">Reset</button>
+  return (
+    <div style={styles.container}>
+      <div style={styles.card}>
+        <h2 style={styles.title}>⏱ Stopwatch</h2>
+        <div style={styles.time}>{formatTime(seconds)}</div>
+        <div>
+          <button
+            onClick={handleStartStop}
+            style={{
+              ...styles.button,
+              backgroundColor: isRunning ? "#f44336" : "#4caf50",
+            }}
+          >
+            {isRunning ? "Stop" : "Start"}
+          </button>
+          <button onClick={handleReset} style={{ ...styles.button, backgroundColor: "#ff5722" }}>
+            Reset
+          </button>
+        </div>
+      </div>
     </div>
+  );
+}
 
-    <script>
-      let timer;
-      let isRunning = false;
-      let seconds = 0;
+const styles = {
+  container: {
+    height: "100vh",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    background: "#204080",
+  },
+  card: {
+    background: "white",
+    borderRadius: 16,
+    padding: "36px 56px",
+    boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
+    textAlign: "center",
+  },
+  title: { margin: 0, marginBottom: 12 },
+  time: { fontFamily: "monospace", fontSize: 36, marginBottom: 18 },
+  button: {
+    color: "white",
+    border: "none",
+    padding: "10px 20px",
+    margin: "0 8px",
+    borderRadius: 8,
+    cursor: "pointer",
+    fontSize: 16,
+  },
+};
 
-      function updateDisplay() {
-        const hrs = String(Math.floor(seconds / 3600)).padStart(2, "0");
-        const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
-        const secs = String(seconds % 60).padStart(2, "0");
-        // ✅ Use backticks for template literal
-        document.getElementById("time").textContent = `${hrs}:${mins}:${secs}`;
-      }
-
-      document.getElementById("startStop").onclick = function () {
-        if (!isRunning) {
-          timer = setInterval(() => {
-            seconds++;
-            updateDisplay();
-          }, 1000);
-          this.textContent = "Stop";
-          this.style.background = "#ffc107"; // yellow when running
-        } else {
-          clearInterval(timer);
-          this.textContent = "Start";
-          this.style.background = "#28a745"; // green when stopped
-        }
-        isRunning = !isRunning;
-      };
-
-      document.getElementById("reset").onclick = function () {
-        clearInterval(timer);
-        isRunning = false;
-        seconds = 0;
-        document.getElementById("startStop").textContent = "Start";
-        document.getElementById("startStop").style.background = "#28a745";
-        updateDisplay();
-      };
-
-      updateDisplay();
-    </script>
-  </body>
-</html>
+export default App;
